@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { config } from './shared/infrastructure/config';
 import { errorHandler } from './interface/http/middleware/error-handler';
+import { productRoutes } from './interface/http/routes/product.routes';
 
 export class Server {
   public app: Application;
@@ -28,7 +29,7 @@ export class Server {
 
     const apiRouter = express.Router();
 
-    // apiRouter.use('/products', productRoutes);
+    apiRouter.use('/products', productRoutes);
 
     this.app.use(this.globalPrefix, apiRouter);
   }
