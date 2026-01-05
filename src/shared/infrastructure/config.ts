@@ -5,7 +5,9 @@ import { z } from 'zod';
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
 const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  NODE_ENV: z
+    .enum(['development', 'test', 'production'])
+    .default('development'),
   PORT: z.coerce.number().default(3000),
   MONGO_URI: z.url(),
   MONGO_USER: z.string().min(1),
@@ -17,7 +19,10 @@ const envSchema = z.object({
 const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
-  console.error('Invalid environment variables:', z.prettifyError(parsed.error));
+  console.error(
+    'Invalid environment variables:',
+    z.prettifyError(parsed.error)
+  );
   process.exit(1);
 }
 
