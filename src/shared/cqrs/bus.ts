@@ -2,12 +2,12 @@ import { Command, Query, CommandHandler, QueryHandler } from '.';
 import { AppError } from '../infrastructure/errors';
 
 export class CQRSBus {
-  private commandHandlers = new Map<string, CommandHandler<any, any>>();
-  private queryHandlers = new Map<string, QueryHandler<any, any>>();
+  private commandHandlers = new Map<string, CommandHandler<any, unknown>>();
+  private queryHandlers = new Map<string, QueryHandler<any, unknown>>();
 
-  registerCommand<C extends Command>(
+  registerCommand<C extends Command, R = any>(
     commandName: string,
-    handler: CommandHandler<C>
+    handler: CommandHandler<C, R>
   ) {
     if (this.commandHandlers.has(commandName)) {
       throw new Error(
@@ -17,7 +17,10 @@ export class CQRSBus {
     this.commandHandlers.set(commandName, handler);
   }
 
-  registerQuery<Q extends Query>(queryName: string, handler: QueryHandler<Q>) {
+  registerQuery<Q extends Query, R = any>(
+    queryName: string,
+    handler: QueryHandler<Q, R>
+  ) {
     if (this.queryHandlers.has(queryName)) {
       throw new Error(`Query handler for ${queryName} is already registered`);
     }
@@ -32,7 +35,7 @@ export class CQRSBus {
       throw new AppError(`No handler registered for command: ${name}`, 500);
     }
 
-    return handler.execute(command);
+    return (handler as CommandHandler<Command, R>).execute(command);
   }
 
   async executeQuery<R>(query: Query): Promise<R> {
@@ -43,7 +46,7 @@ export class CQRSBus {
       throw new AppError(`No handler registered for query: ${name}`, 500);
     }
 
-    return handler.execute(query);
+    return (handler as QueryHandler<Query, R>).execute(query);
   }
 }
 

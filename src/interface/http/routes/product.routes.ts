@@ -6,4 +6,6 @@ const controller = new ProductController();
 
 router.post('/', controller.create);
 
+router.get('/', controller.list);
+
 export { router as productRoutes };
