@@ -4,11 +4,9 @@ import { Server } from '../../../server';
 import { ProductModel } from '../models/product.model';
 import { registerHandlers } from '../../../shared/infrastructure/register-handlers';
 
-// Initialize the app
 const server = new Server();
 const app = server.app;
 
-// Register handlers before running tests
 beforeAll(() => {
   registerHandlers();
 });
@@ -29,7 +27,6 @@ describe('POST /api/inventory/products', () => {
     expect(response.status).toBe(201);
     expect(response.body).toHaveProperty('id');
 
-    // Verify DB
     const dbProduct = await ProductModel.findById(response.body.id);
     expect(dbProduct?.name).toBe('Test Product');
   });
@@ -38,7 +35,7 @@ describe('POST /api/inventory/products', () => {
     const invalidProduct = {
       name: 'Bad Product',
       description: 'Desc',
-      price: -50, // Invalid
+      price: -50,
       stock: 10,
     };
 
@@ -48,7 +45,6 @@ describe('POST /api/inventory/products', () => {
 
     expect(response.status).toBe(400);
     expect(response.body.status).toBe('error');
-    // Check if Zod error formatting works
     expect(response.body.errors[0].message).toContain('Price must be positive');
   });
 });

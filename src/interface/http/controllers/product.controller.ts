@@ -4,6 +4,9 @@ import { CreateProductCommand } from '../../../modules/inventory/commands/create
 import { bus } from '../../../shared/cqrs/bus';
 import { GetProductsQuery } from '../../../modules/inventory/queries/get-products.query';
 import { ProductDocument } from '../../../modules/inventory/models/product.model';
+import { ChangeStockSchema } from '../../../modules/inventory/dtos/stock.dto';
+import { RestockProductCommand } from '../../../modules/inventory/commands/restock-product.command';
+import { SellProductCommand } from '../../../modules/inventory/commands/sell-product.command';
 
 export class ProductController {
   public create = async (req: Request, res: Response, next: NextFunction) => {
@@ -31,6 +34,32 @@ export class ProductController {
         data: products,
         count: products.length,
       });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public restock = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+      const { amount } = ChangeStockSchema.parse(req.body);
+
+      await bus.executeCommand(new RestockProductCommand(id, amount));
+
+      res.status(200).json({ message: 'Stock increased successfully' });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public sell = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+      const { amount } = ChangeStockSchema.parse(req.body);
+
+      await bus.executeCommand(new SellProductCommand(id, amount));
+
+      res.status(200).json({ message: 'Item sold successfully' });
     } catch (error) {
       next(error);
     }
