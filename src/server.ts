@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { config } from './shared/infrastructure/config';
 import { errorHandler } from './interface/http/middleware/error-handler';
 import { productRoutes } from './interface/http/routes/product.routes';
+import { notFoundHandler } from './interface/http/middleware/not-found';
 
 export class Server {
   public app: Application;
@@ -32,6 +33,8 @@ export class Server {
     apiRouter.use('/products', productRoutes);
 
     this.app.use(this.globalPrefix, apiRouter);
+
+    this.app.use(notFoundHandler);
   }
 
   private setupErrorHandling(): void {
