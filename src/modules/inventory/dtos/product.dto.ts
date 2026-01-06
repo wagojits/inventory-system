@@ -6,6 +6,7 @@ export const CreateProductSchema = z
     description: z.string().min(1).max(50),
     price: z.number().positive('Price must be positive'),
     stock: z.number().int().nonnegative('Stock cannot be negative'),
+    category: z.string().min(1).max(50).optional(),
   })
   .strict();
 

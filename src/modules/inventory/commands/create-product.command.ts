@@ -18,6 +18,7 @@ export class CreateProductHandler implements CommandHandler<
       description: data.description,
       price: data.price,
       stock: data.stock,
+      category: data.category,
     });
 
     await product.save();

@@ -15,6 +15,13 @@ import {
   GetProductsHandler,
   GetProductsQuery,
 } from '../../modules/inventory/queries/get-products.query';
+import { CreateOrderCommand } from '../../modules/orders/commands/create-order.command';
+import { CreateOrderHandler } from '../../modules/orders/commands/create-order.command';
+import { OrderDocument } from '../../modules/orders/models/order.model';
+import {
+  GetOrdersHandler,
+  GetOrdersQuery,
+} from '../../modules/orders/queries/get-orders.query';
 import { bus } from '../cqrs/bus';
 
 export const registerHandlers = () => {
@@ -33,5 +40,15 @@ export const registerHandlers = () => {
   bus.registerCommand<SellProductCommand, void>(
     SellProductCommand.name,
     new SellProductHandler()
+  );
+
+  bus.registerCommand<CreateOrderCommand, string>(
+    CreateOrderCommand.name,
+    new CreateOrderHandler()
+  );
+
+  bus.registerQuery<GetOrdersQuery, OrderDocument[]>(
+    GetOrdersQuery.name,
+    new GetOrdersHandler()
   );
 };

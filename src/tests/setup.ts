@@ -1,10 +1,17 @@
 import mongoose from 'mongoose';
+import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { beforeAll, afterAll, afterEach } from 'vitest';
-import { config } from '../shared/infrastructure/config';
+
+let replSet: MongoMemoryReplSet;
 
 beforeAll(async () => {
-  const testUri = config.MONGO_URI.replace('inventory_db', 'inventory_test_db');
-  await mongoose.connect(testUri);
+  replSet = await MongoMemoryReplSet.create({
+    replSet: { count: 1, storageEngine: 'wiredTiger' },
+  });
+
+  const uri = replSet.getUri();
+
+  await mongoose.connect(uri);
 });
 
 afterEach(async () => {
@@ -15,5 +22,6 @@ afterEach(async () => {
 });
 
 afterAll(async () => {
-  await mongoose.connection.close();
+  await mongoose.disconnect();
+  await replSet.stop();
 });

@@ -5,6 +5,7 @@ import { config } from './shared/infrastructure/config';
 import { errorHandler } from './interface/http/middleware/error-handler';
 import { productRoutes } from './interface/http/routes/product.routes';
 import { notFoundHandler } from './interface/http/middleware/not-found';
+import { orderRoutes } from './interface/http/routes/order.routes';
 
 export class Server {
   public app: Application;
@@ -31,6 +32,7 @@ export class Server {
     const apiRouter = express.Router();
 
     apiRouter.use('/products', productRoutes);
+    apiRouter.use('/orders', orderRoutes);
 
     this.app.use(this.globalPrefix, apiRouter);
 

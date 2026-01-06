@@ -5,7 +5,7 @@ services:
       context: .
       target: builder
     ports:
-      - "${PORT}:${PORT}"
+      - '${PORT}:${PORT}'
     volumes:
       - .:/app
       - /app/node_modules
@@ -13,33 +13,58 @@ services:
     environment:
       - NODE_ENV=development
       - PORT=${PORT}
-      - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:${MONGO_PORT}/${MONGO_DB_NAME}?authSource=admin
+      - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:${MONGO_PORT}/${MONGO_DB_NAME}?authSource=admin&replicaSet=rs0
     depends_on:
       - mongo
     restart: always
 
   mongo:
-    image: mongo:7.0
+    build:
+      context: ./config/mongodb
+      dockerfile: Dockerfile
     container_name: inventory_mongo
     restart: always
     ports:
-      - "${MONGO_PORT}:${MONGO_PORT}"
+      - '${MONGO_PORT}:27017'
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
     volumes:
       - mongo_data:/data/db
+    healthcheck:
+      test: mongosh --quiet --eval "db.runCommand('ping').ok"
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+  mongo-init:
+    image: mongo:7.0
+    container_name: inventory_mongo_setup
+    depends_on:
+      mongo:
+        condition: service_healthy
+    entrypoint: >
+      mongosh --host mongo --port 27017 -u ${MONGO_USER} -p ${MONGO_PASSWORD} --authenticationDatabase admin --eval '
+        rs.initiate({
+          _id: "rs0",
+          members: [{ _id: 0, host: "mongo:27017" }]
+        })
+      '
 
   mongo-express:
     image: mongo-express
     container_name: inventory_mongo_express
     restart: always
     ports:
-      - "${MONGO_EXPRESS_PORT}:${MONGO_EXPRESS_PORT}"
+      - '${MONGO_EXPRESS_PORT}:8081'
     environment:
+      # Web UI login credentials
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: pass
+      # MongoDB admin credentials
       ME_CONFIG_MONGODB_ADMINUSERNAME: ${MONGO_USER}
       ME_CONFIG_MONGODB_ADMINPASSWORD: ${MONGO_PASSWORD}
-      ME_CONFIG_MONGODB_URL: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:${MONGO_PORT}/${MONGO_DB_NAME}?authSource=admin
+      ME_CONFIG_MONGODB_URL: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/${MONGO_DB_NAME}?authSource=admin&replicaSet=rs0
     depends_on:
       - mongo
 
